@@ -3,19 +3,19 @@
 // Newsy, edycje zawodów i galeria biorą się automatycznie z src/content/.
 
 import type { ImageMetadata } from "astro";
-import heroPoster from "../assets/img/projects/sdp1/galeria/sdp1-marta-22.webp";
+import heroPoster from "../assets/img/projects/rolka-home-poster.webp";
 import photoMateusz from "../assets/img/team/mateusz.webp";
 import photoMagda from "../assets/img/team/magda.webp";
 
 export const HERO = {
   eyebrow: "Obedience · Śląsk · Klasy 0–3",
   lead: "Zawody Obedience na Śląsku dla klas 0–3. Spokojna atmosfera, jasne zasady i wyniki na czas.",
-  // Rolka Marty (pionowa, 9:16). Wrzuć plik do public/video/rolka.mp4 – pojawi się sama.
+  // Rolka Marty (pionowa, 9:16). Wrzuć plik do public/video/rolka-home.mp4 – pojawi się sama.
   // Do czasu wrzucenia pliku w tym miejscu widać zdjęcie (poster).
   reel: {
-    src: "/video/rolka.mp4",
+    src: "/video/rolka-home.mp4",
     poster: heroPoster,
-    posterAlt: "Pies przeskakuje przeszkodę z aportem podczas I edycji",
+    posterAlt: "Rolka z I i II edycji – pies biegnie po aport na ringu",
     credit: "Marta Wlazło",
   },
 };

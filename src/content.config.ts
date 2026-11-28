@@ -46,7 +46,7 @@ const projects = defineCollection({
       alt: z.string(),
     }).optional(),
     // Rolka z zawodów (pionowe wideo 9:16) – po zawodach pokazujemy ją w nagłówku strony edycji.
-    // src: plik z folderu public, np. "/video/rolka.mp4"; poster: kadr pokazywany przed startem filmu.
+    // src: plik z folderu public, np. "/video/rolka-sdp1.mp4"; poster: kadr pokazywany przed startem filmu.
     reel: z
       .object({
         src: z.string(),
