@@ -4,17 +4,11 @@
 // Formularz wysyła wiadomość przez Web3Forms na SITE.EMAIL.
 // Dopóki WEB3FORMS_KEY jest pusty, przycisk otwiera program pocztowy z gotową wiadomością.
 import Layout from "../layouts/Layout.astro";
-import { CONTACT, SITE, SOCIALS } from "../consts";
+import { CONTACT, MESSENGER, SITE, SOCIALS } from "../consts";
 
 // Klucz dostępu z web3forms.com (jest publiczny – może leżeć w kodzie strony).
 const WEB3FORMS_KEY = "54a4df5f-f258-4c7f-b505-34ed95e8a3ed";
 
-// Telefony do organizatorów – TODO: na razie przykładowe numery, podmień na prawdziwe.
-const PHONES = [
-  { name: "Magda", phone: "+48 123 456 789" },
-  { name: "Mateusz", phone: "+48 987 654 321" },
-];
-const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
 
 const TOPICS = [
   "📝 Zapisy, klasy i opłata startowa",
@@ -60,13 +54,13 @@ const TOPICS = [
           <div class="contact-page__row">
             <div class="contact-page__field">
               <label for="contact-name" class="contact-page__label">Imię i nazwisko</label>
-              <input id="contact-name" name="name" type="text" autocomplete="name" required class="contact-page__input" />
+              <input id="contact-name" name="Imię i nazwisko" type="text" autocomplete="name" required class="contact-page__input" />
             </div>
             <div class="contact-page__field">
               <label for="contact-email" class="contact-page__label">Adres e-mail</label>
               <input
                 id="contact-email"
-                name="email"
+                name="Adres e-mail"
                 type="email"
                 autocomplete="email"
                 required
@@ -77,7 +71,7 @@ const TOPICS = [
 
           <div class="contact-page__field">
             <label for="contact-message" class="contact-page__label">Wiadomość</label>
-            <textarea id="contact-message" name="message" rows="6" required class="contact-page__input contact-page__textarea"
+            <textarea id="contact-message" name="Wiadomość" rows="6" required class="contact-page__input contact-page__textarea"
             ></textarea>
           </div>
 
@@ -99,17 +93,12 @@ const TOPICS = [
           </div>
 
           <div class="contact-page__card">
-            <h2 class="contact-page__card-title">Zadzwoń 📞</h2>
-            <ul class="contact-page__phones" role="list">
-              {
-                PHONES.map((p) => (
-                  <li class="contact-page__phone-item">
-                    <strong class="contact-page__phone-who">{p.name}</strong>
-                    <a href={tel(p.phone)} class="contact-page__phone">{p.phone}</a>
-                  </li>
-                ))
-              }
-            </ul>
+            <h2 class="contact-page__card-title">Napisz na Messengerze 💬</h2>
+            <p class="contact-page__card-text">Wolisz czat? Odpiszemy na Facebooku.</p>
+            <a href={MESSENGER} target="_blank" rel="noopener noreferrer" class="contact-page__messenger">
+              Otwórz Messengera <span class="nudge" aria-hidden="true">👉</span>
+              <span class="sr-only"> (otwiera się w nowej karcie)</span>
+            </a>
           </div>
 
           <div class="contact-page__card">
@@ -150,6 +139,8 @@ const TOPICS = [
   };
   // Człowiek nie napisze wiadomości szybciej – szybsze zgłoszenia traktujemy jak bota
   const MIN_MS = 3000;
+  // Nazwy pól są po polsku, bo Web3Forms pokazuje je w mailu jako etykiety
+  const F = { name: "Imię i nazwisko", email: "Adres e-mail", message: "Wiadomość" };
   const openedAt = Date.now();
 
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
@@ -175,8 +166,8 @@ const TOPICS = [
         form.reset();
         return say(MSG.success);
       }
-      data.set("subject", `Wiadomość ze strony – ${data.get("name")}`);
-      data.set("replyto", String(data.get("email")));
+      data.set("subject", `Wiadomość ze strony – ${data.get(F.name)}`);
+      data.set("replyto", String(data.get(F.email)));
 
       btn?.setAttribute("disabled", "");
       say(MSG.sending);
@@ -204,8 +195,8 @@ const TOPICS = [
       e.preventDefault();
       if (!form.reportValidity()) return;
       const data = new FormData(form);
-      const subject = `Pytanie ze strony – ${data.get("name")}`;
-      const body = `${data.get("message")}\n\n${data.get("name")}\n${data.get("email")}`;
+      const subject = `Pytanie ze strony – ${data.get(F.name)}`;
+      const body = `${data.get(F.message)}\n\n${data.get(F.name)}\n${data.get(F.email)}`;
       window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
   }
@@ -481,42 +472,16 @@ const TOPICS = [
       }
     }
 
-    &__phones {
-      list-style: none;
+    &__card-text {
       margin: 0;
-      padding: 0;
+      font-size: 15px;
+      color: $home-muted;
     }
 
-    &__phone-item {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 16px;
-      padding: 12px 0;
-
-      & + & {
-        border-top: 1px solid $home-line;
-      }
-    }
-
-    &__phone-who {
-      font-size: 17px;
-      font-weight: 600;
-      color: $color-primary;
-    }
-
-    &__phone {
-      font-family: $font-family-heading;
-      font-weight: 600;
-      font-size: 18px;
-      color: $color-primary;
-      text-decoration: none;
-      white-space: nowrap;
-
-      &:hover {
-        color: $color-accent;
-      }
+    &__messenger {
+      @include home-button-dark;
+      align-self: flex-start;
+      padding: 12px 22px;
     }
   }
 </style>

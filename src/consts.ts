@@ -33,7 +33,12 @@ export const CONTACT = {
 
 // Profile w mediach społecznościowych – pokazują się w stopce.
 // Dodaj prawdziwe adresy, np. { NAME: "Facebook", HREF: "https://www.facebook.com/..." }
-export const SOCIALS: { NAME: string; HREF: string }[] = [];
+export const SOCIALS: { NAME: string; HREF: string }[] = [
+  { NAME: "Facebook", HREF: "https://www.facebook.com/profile.php?id=61590471811390" },
+];
+
+// Messenger – czat z naszym profilem na Facebooku
+export const MESSENGER = "https://m.me/61590471811390";
 
 // Google Analytics 4 – identyfikator usługi w postaci "G-XXXXXXXXXX" (Analytics → Administracja → Strumienie danych).
 // Pusty = brak analityki i brak banera cookies. Po wpisaniu: baner zgody (TermsFeed) i GA4 dopiero po akceptacji.
