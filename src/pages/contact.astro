@@ -1,12 +1,13 @@
 ---
 // src/pages/contact.astro
 // Strona "Kontakt" (wersja 5): nagłówek, formularz w białej karcie i adres e-mail obok.
-// Formularz: dopóki CONTACT_FORM.action jest pusty, przycisk otwiera program pocztowy
-// z gotową wiadomością do SITE.EMAIL. Po podpięciu usługi (np. Formspree) wpisz jej adres.
+// Formularz wysyła wiadomość przez Web3Forms na SITE.EMAIL.
+// Dopóki WEB3FORMS_KEY jest pusty, przycisk otwiera program pocztowy z gotową wiadomością.
 import Layout from "../layouts/Layout.astro";
 import { CONTACT, SITE, SOCIALS } from "../consts";
 
-const CONTACT_FORM = { action: "" };
+// Klucz dostępu z web3forms.com (jest publiczny – może leżeć w kodzie strony).
+const WEB3FORMS_KEY = "54a4df5f-f258-4c7f-b505-34ed95e8a3ed";
 
 // Telefony do organizatorów – TODO: na razie przykładowe numery, podmień na prawdziwe.
 const PHONES = [
@@ -37,12 +38,24 @@ const TOPICS = [
       <div class="contact-page__wrap">
         <form
           class="contact-page__form"
-          action={CONTACT_FORM.action || `mailto:${SITE.EMAIL}`}
+          action={WEB3FORMS_KEY ? "https://api.web3forms.com/submit" : `mailto:${SITE.EMAIL}`}
           method="POST"
           data-contact-form
-          data-mailto={CONTACT_FORM.action ? undefined : SITE.EMAIL}
+          data-mailto={WEB3FORMS_KEY ? undefined : SITE.EMAIL}
         >
+          {
+            WEB3FORMS_KEY && (
+              <>
+                <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+                <input type="hidden" name="from_name" value="Strona Śląski Diament Posłuszeństwa" />
+                <input type="hidden" name="subject" value="Wiadomość ze strony" />
+                {/* Pułapka na boty: ludzie tego pola nie widzą, boty je zaznaczają, a Web3Forms odrzuca takie zgłoszenia */}
+                <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" class="contact-page__trap" />
+              </>
+            )
+          }
           <h2 class="contact-page__form-title">Formularz kontaktowy</h2>
+          <p class="contact-page__hint contact-page__hint--top">Wszystkie pola są wymagane.</p>
 
           <div class="contact-page__row">
             <div class="contact-page__field">
@@ -72,8 +85,11 @@ const TOPICS = [
             <button type="submit" class="contact-page__submit">
               Wyślij wiadomość <span class="nudge" aria-hidden="true">👉</span>
             </button>
-            <p class="contact-page__hint">Wszystkie pola są wymagane.</p>
+            <p class="contact-page__hint">
+              <a href="/polityka-prywatnosci">Polityka prywatności</a>
+            </p>
           </div>
+          <p class="contact-page__status" role="status" aria-live="polite"></p>
         </form>
 
         <aside class="contact-page__info">
@@ -127,9 +143,62 @@ const TOPICS = [
 </Layout>
 
 <script>
-  // Bez usługi do wysyłki: składamy wiadomość i otwieramy program pocztowy.
+  const MSG = {
+    sending: "Wysyłam…",
+    success: "Dzięki! Wiadomość dotarła – odpiszemy najszybciej, jak się da 📬",
+    error: "Nie udało się wysłać. Spróbuj ponownie albo napisz na nasz adres e-mail.",
+  };
+  // Człowiek nie napisze wiadomości szybciej – szybsze zgłoszenia traktujemy jak bota
+  const MIN_MS = 3000;
+  const openedAt = Date.now();
+
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
   const to = form?.dataset.mailto;
+
+  // Wysyłka przez Web3Forms bez przeładowania strony
+  if (form && !to) {
+    const status = form.querySelector<HTMLElement>(".contact-page__status");
+    const btn = form.querySelector<HTMLButtonElement>("button[type=submit]");
+    const say = (text: string, isError = false) => {
+      if (!status) return;
+      status.textContent = text;
+      status.classList.toggle("contact-page__status--error", isError);
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const data = new FormData(form);
+      // Bot (pułapka zaznaczona albo zbyt szybko) – udajemy sukces, nic nie wysyłamy
+      if (data.get("botcheck") || Date.now() - openedAt < MIN_MS) {
+        form.reset();
+        return say(MSG.success);
+      }
+      data.set("subject", `Wiadomość ze strony – ${data.get("name")}`);
+      data.set("replyto", String(data.get("email")));
+
+      btn?.setAttribute("disabled", "");
+      say(MSG.sending);
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: data,
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error("web3forms");
+        form.reset();
+        say(MSG.success);
+      } catch {
+        say(MSG.error, true);
+      } finally {
+        btn?.removeAttribute("disabled");
+      }
+    });
+  }
+
+  // Bez klucza Web3Forms: składamy wiadomość i otwieramy program pocztowy.
   if (form && to) {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -303,6 +372,39 @@ const TOPICS = [
       margin: 0;
       font-size: 13px;
       color: $home-muted;
+
+      &--top {
+        margin-top: -12px;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+    }
+
+    &__status {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+      color: $color-accent;
+
+      &:empty {
+        display: none;
+      }
+
+      &--error {
+        color: #b91c1c;
+      }
+    }
+
+    &__trap {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
     }
 
     // ---------- karty obok ----------
