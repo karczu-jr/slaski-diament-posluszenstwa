@@ -54,13 +54,13 @@ const TOPICS = [
           <div class="contact-page__row">
             <div class="contact-page__field">
               <label for="contact-name" class="contact-page__label">Imię i nazwisko</label>
-              <input id="contact-name" name="Imię i nazwisko" type="text" autocomplete="name" required class="contact-page__input" />
+              <input id="contact-name" name="name" type="text" autocomplete="name" required class="contact-page__input" />
             </div>
             <div class="contact-page__field">
               <label for="contact-email" class="contact-page__label">Adres e-mail</label>
               <input
                 id="contact-email"
-                name="Adres e-mail"
+                name="email"
                 type="email"
                 autocomplete="email"
                 required
@@ -71,7 +71,7 @@ const TOPICS = [
 
           <div class="contact-page__field">
             <label for="contact-message" class="contact-page__label">Wiadomość</label>
-            <textarea id="contact-message" name="Wiadomość" rows="6" required class="contact-page__input contact-page__textarea"
+            <textarea id="contact-message" name="message" rows="6" required class="contact-page__input contact-page__textarea"
             ></textarea>
           </div>
 
@@ -138,8 +138,8 @@ const TOPICS = [
   };
   // Człowiek nie napisze wiadomości szybciej – szybsze zgłoszenia traktujemy jak bota
   const MIN_MS = 3000;
-  // Nazwy pól są po polsku, bo Web3Forms pokazuje je w mailu jako etykiety
-  const F = { name: "Imię i nazwisko", email: "Adres e-mail", message: "Wiadomość" };
+  // Nazwy pól bez polskich znaków – Web3Forms psuje je w mailu (np. "ImiÄ")
+  const F = { name: "name", email: "email", message: "message" };
   const openedAt = Date.now();
 
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
