@@ -19,7 +19,6 @@ const poster = await getImage({ src: reel.poster, width: 1440, format: "webp" })
 <section class="hero" aria-label="Wprowadzenie">
   <div class="hero__text">
     <h1 class="hero__title"><Logo variant="compact" size="clamp(1.6rem, 4.2vw, 2.5rem)" /></h1>
-    <p class="hero__eyebrow">{HERO.eyebrow}</p>
     <p class="hero__lead">{HERO.lead}</p>
 
     <a href="/about" class="hero__more">👋 Więcej o nas</a>
@@ -159,16 +158,6 @@ const poster = await getImage({ src: reel.poster, width: 1440, format: "webp" })
     &__title {
       @include heading-reset;
       line-height: 1;
-    }
-
-    &__eyebrow {
-      margin: 0;
-      font-family: $font-family-heading;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: $color-accent;
     }
 
     &__lead {

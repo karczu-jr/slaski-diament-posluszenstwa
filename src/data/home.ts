@@ -8,7 +8,6 @@ import photoMateusz from "../assets/img/team/mateusz.webp";
 import photoMagda from "../assets/img/team/magda.webp";
 
 export const HERO = {
-  eyebrow: "Obedience · Śląsk · Klasy 0–3",
   lead: "Zawody Obedience na Śląsku dla klas 0–3. Spokojna atmosfera, jasne zasady i wyniki na czas.",
   // Rolka Marty (pionowa, 9:16). Wrzuć plik do public/video/rolka-home.mp4 – pojawi się sama.
   // Do czasu wrzucenia pliku w tym miejscu widać zdjęcie (poster).

@@ -93,8 +93,7 @@ const TOPICS = [
           </div>
 
           <div class="contact-page__card">
-            <h2 class="contact-page__card-title">Napisz na Messengerze 💬</h2>
-            <p class="contact-page__card-text">Wolisz czat? Odpiszemy na Facebooku.</p>
+            <p class="contact-page__card-label contact-page__card-label--light">Wolisz czat? 💬</p>
             <a href={MESSENGER} target="_blank" rel="noopener noreferrer" class="contact-page__messenger">
               Otwórz Messengera <span class="nudge" aria-hidden="true">👉</span>
               <span class="sr-only"> (otwiera się w nowej karcie)</span>
@@ -428,6 +427,10 @@ const TOPICS = [
       font-size: 15px;
       font-weight: 500;
       color: #aab4c8;
+
+      &--light {
+        color: $home-muted;
+      }
     }
 
     &__mail {
@@ -472,16 +475,11 @@ const TOPICS = [
       }
     }
 
-    &__card-text {
-      margin: 0;
-      font-size: 15px;
-      color: $home-muted;
-    }
 
     &__messenger {
       @include home-button-dark;
       align-self: flex-start;
-      padding: 12px 22px;
+      padding: 13px 24px;
     }
   }
 </style>
